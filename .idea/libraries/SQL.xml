@@ -1,0 +1,10 @@
+<component name="libraryTable">
+  <library name="SQL">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/SQL/03-12-2026-06-32-36-movie_db.sql.zip!/" />
+      <root url="jar://$PROJECT_DIR$/SQL/08-12-2026-06-48-25-movie-query.sql.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

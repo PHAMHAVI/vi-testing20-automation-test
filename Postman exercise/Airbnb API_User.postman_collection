@@ -1,0 +1,435 @@
+{
+  "info": {
+    "_postman_id": "b6d7fd0d-9e04-4acb-8109-3e08fe2ab710",
+    "name": "Airbnb API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "14428440"
+  },
+  "item": [
+    {
+      "name": "API users",
+      "item": [
+        {
+          "name": "Sign up",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", function(){",
+                  "    pm.response.to.have.status(200)",
+                  "})",
+                  "",
+                  "var response = pm.response.json()",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "tokenCybersoft",
+                "value": "{{Token_Cybersoft}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"id\": 3000,\r\n  \"name\": \"PhamHaVi\",\r\n  \"email\": \"vi111@gmail.com\",\r\n  \"password\": \"123456\",\r\n  \"phone\": \"098765543\",\r\n  \"birthday\": \"string\",\r\n  \"gender\": true,\r\n  \"role\": \"string\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{AIR_BNB_BASE_URL}}/api/auth/signup",
+              "host": [
+                "{{AIR_BNB_BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "signup"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200)",
+                  "})",
+                  "",
+                  "var response = pm.response.json()",
+                  "",
+                  "pm.environment.set(\"token\", response.content.token)",
+                  "pm.environment.set(\"dateTime\", response.content.dateTime)",
+                  "pm.environment.set(\"userID\", response.content.user.id)",
+                  "pm.environment.set(\"nameUser\", response.content.user.name)",
+                  "pm.environment.set(\"gender\", response.content.user.gender)",
+                  "pm.environment.set(\"email\", response.content.user.email)"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "tokenCybersoft",
+                "value": "{{Token_Cybersoft}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{email}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{AIR_BNB_BASE_URL}}/api/auth/signin",
+              "host": [
+                "{{AIR_BNB_BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "signin"
+              ]
+            },
+            "description": "Generated from cURL: curl -X POST \"[https://airbnbnew.cybersoft.edu.vn/api/auth/signin](https://airbnbnew.cybersoft.edu.vn/api/auth/signin)\" -H \"accept: application/json\" -H \"tokenCybersoft: {{json_web_token_0yw3}}\" -H \"Content-Type: application/json-patch+json\" -d \"{ \"email\": \"[vi111@gmail.com](https://mailto:vi111@gmail.com)\", \"password\": \"123456\"}\""
+          },
+          "response": []
+        },
+        {
+          "name": "Find User with name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200)",
+                  "})",
+                  "var response = pm.response.json()",
+                  "var findName = pm.environment.get(\"nameUser\")",
+                  "",
+                  "//tìm user mà name khớp với tenCanTim",
+                  "var ketQua = response.content.find(function(u){",
+                  "    return u.name === findName",
+                  "}) ",
+                  "",
+                  "//case1: expect - phải tìm thấy user vừa tạo",
+                  "pm.test(\"phải tìm thấy user vừa tạo\", function(){",
+                  "    pm.expect(ketQua).to.not.be.undefined //không được là rỗng",
+                  "})",
+                  "",
+                  "//case2: expect - Gender là true",
+                  "pm.test(\"Gender là true\", function(){",
+                  "    pm.expect(ketQua).to.not.be.undefined",
+                  "    pm.expect(ketQua.gender).to.be(true)",
+                  "})",
+                  "",
+                  "//lưu nameUser để dùng cho API xóa/sửa",
+                  "if(ketQua){",
+                  "    pm.environment.set(\"userID\", ketQua.userID)",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "tokenCybersoft",
+                "value": "{{Token_Cybersoft}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{AIR_BNB_BASE_URL}}/api/users/search/{{nameUser}}",
+              "host": [
+                "{{AIR_BNB_BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "search",
+                "{{nameUser}}"
+              ]
+            },
+            "description": "Generated from cURL: curl -X GET \"https://airbnbnew.cybersoft.edu.vn/api/users/search/VIII\" -H \"accept: application/json\" -H \"tokenCybersoft: {{json_web_token_0yw3}}\""
+          },
+          "response": []
+        },
+        {
+          "name": "Find user with pagination",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cases = {",
+                  "    valid_default :{pageIndex:1, pageSize: 10, keywords:\"\", expected: \"ok\"},",
+                  "    valid_admin: {pageIndex: 1, pageSize: 10, keywords: \"ADMIN\", expected: \"ok\"},",
+                  "    valid_user: {pageIndex: 1, pageSize: 10, keywords: \"ADMIN\", expected: \"ok\"},",
+                  "",
+                  "    invalid: {pageIndex: 999999995, pageSize: 3, keywords:\"\", expected: \"empty\"}, ",
+                  "    invalid_pageIndexString: {pageIndex: \"zaa\", pageSize: 20, expected: \"error\"}",
+                  "}",
+                  "const names = Object.keys(cases)",
+                  "const tcName = names[pm.info.iteration]",
+                  "const tc = cases[tcName]",
+                  "",
+                  "pm.environment.set(\"pageIndex\", tc.pageIndex)",
+                  "pm.environment.set(\"pageSize\", tc.pageSize)",
+                  "pm.environment.set(\"keywords\", tc.keywords)",
+                  "pm.environment.set(\"expected\", tc.expected)"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = pm.environment.get(\"expected\")",
+                  "const res = pm.response.json();",
+                  "const list = (res.content && Array.isArray(res.content.data)) ? res.content.data : [];",
+                  "if(expected === \"ok\"){",
+                  "    pm.test(\"Passed - 200\", function(){",
+                  "        pm.response.to.have.status(200)",
+                  "    })",
+                  "}",
+                  "if (expected === \"empty\") {",
+                  "    pm.test(\"Danh sách rỗng\", function () {",
+                  "        pm.expect(list.length).to.equal(0)",
+                  "    })",
+                  "}",
+                  "",
+                  "if(expected === \"error\"){",
+                  "    pm.test(\"Error passed - 400\", function () {",
+                  "        pm.response.to.have.status(400)",
+                  "    })",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "tokenCybersoft",
+                "value": "{{Token_Cybersoft}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{AIR_BNB_BASE_URL}}/api/users/phan-trang-tim-kiem?pageIndex={{pageIndex}}&pageSize={{pageSize}}&keywords={{nameUser}}",
+              "host": [
+                "{{AIR_BNB_BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "phan-trang-tim-kiem"
+              ],
+              "query": [
+                {
+                  "key": "pageIndex",
+                  "value": "{{pageIndex}}"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "{{pageSize}}"
+                },
+                {
+                  "key": "keywords",
+                  "value": "{{nameUser}}"
+                }
+              ]
+            },
+            "description": "Generated from cURL: curl -X GET \"https://airbnbnew.cybersoft.edu.vn/api/users/phan-trang-tim-kiem?pageIndex=1&pageSize=20&keyword=VIII\" -H \"accept: application/json\" -H \"tokenCybersoft: {{json_web_token_0yw3}}\""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tìm kiếm phân trang",
+      "item": [
+        {
+          "name": "Vị trí phân trang tìm kiếm",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cases = {",
+                  "    //Hợp lệ ",
+                  "    hopLe_macDinh: {pageIndex: 1, pageSize: 20, keywords:\"\", expected: \"ok\"},",
+                  "    hopLe_timKiem: {pageIndex: 1, pageSize: 10, keywords: \"ADMIN\", expected: \"ok\"},",
+                  "    hopLe_roleAdmin: {role: \"ADMIN\", pageIndex: 1, pageSize: 20, expected: \"ok\"},",
+                  "    hopLe_roleUser: {role: \"USER\", pageIndex: 1, pageSize: 20, expected: \"ok\"},",
+                  "",
+                  "    //Không hợp lệ",
+                  "    khongHopLe_pageIndexChu: {pageIndex: \"zaa\", pageSize: 20, expected: \"error\"}",
+                  "    //khongHopLe_trangVuotQua: {pageIndex: 999, pageSize:20, expected: \"empty\"},",
+                  "    //khongHopLe_pageSizeAm: {pageIndex: 1, pageSize: -1, expected: \"error\"}, ",
+                  "    //khongHopLe_roleKhongTonTai: { role: \"KHONG_TON_TAI\", pageIndex: 1, pageSize: 20, expected: \"error\" },",
+                  "    //khongHopLe_roleSaiDinhDang: { role: \"ADMIN123\", pageIndex: 1, pageSize: 20, expected: \"error\" }",
+                  "}",
+                  "const names = Object.keys(cases) // → Lấy tên các test case, ra mảng: [\"TC01\", \"TC02\", \"TC03\"]",
+                  "const tcName = names[pm.info.iteration] // → Lấy tên test case của lần chạy hiện tại. \"pm.info.iteration\" là số thứ tự lần chạy, bắt đầu từ 0",
+                  "const tc = cases[tcName] // → Dùng tên vừa lấy để lấy dữ liệu của test case đó.",
+                  "",
+                  "pm.environment.set(\"testCase\", tcName)",
+                  "pm.environment.set(\"pageIndex\", tc.pageIndex)",
+                  "pm.environment.set(\"pageSize\", tc.pageSize)",
+                  "pm.environment.set(\"keywords\", tc.keywords || \"\")// Nếu không có thì tự động gán là chuỗi rỗng \"\"",
+                  "pm.environment.set(\"expected\", tc.expected)",
+                  "//pm.environment.set(\"role\", tc.role || \"\")",
+                  "//'|| \"\"': nếu không có giá trị, thì sẽ lấy giá trị rỗng '' thay vì undefined.",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tcName = pm.environment.get(\"testCase\")",
+                  "const expected = pm.environment.get(\"expected\")",
+                  "",
+                  "if(expected ===\"ok\"){",
+                  "    pm.test(\"Status code is 200\", function () {",
+                  "        pm.response.to.have.status(200)",
+                  "    })",
+                  "}",
+                  "if(expected ===\"empty\"){",
+                  "    const data = pm.response.json().content",
+                  "    pm.test(\"danh sách rỗng\", function(){",
+                  "        pm.expect(data.items.length).to.eql(0)      ",
+                  "    })",
+                  "",
+                  "}",
+                  "if (expected ===\"error\"){",
+                  "    // const data = pm.response.json().content",
+                  "    pm.test(tcName + \"status là 400\", function(){",
+                  "        pm.response.to.have.status(400)",
+                  "    })",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "tokenCybersoft",
+                "value": "{{Token_Cybersoft}}"
+              }
+            ],
+            "url": {
+              "raw": "{{AIR_BNB_BASE_URL}}/api/users/phan-trang-tim-kiem?pageIndex={{pageIndex}}&pageSize={{pageSize}}",
+              "host": [
+                "{{AIR_BNB_BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "phan-trang-tim-kiem"
+              ],
+              "query": [
+                {
+                  "key": "pageIndex",
+                  "value": "{{pageIndex}}"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "{{pageSize}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_0c9j",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0yw3",
+      "secret": true
+    }
+  ]
+}

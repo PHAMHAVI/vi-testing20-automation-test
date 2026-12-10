@@ -1,0 +1,305 @@
+{
+  "info": {
+    "_postman_id": "924ffb19-052b-4e57-aefa-69f2ac69d041",
+    "name": "Movie API Cybersoft",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "4828567"
+  },
+  "item": [
+    {
+      "name": "Quản lý đặt vé",
+      "item": []
+    },
+    {
+      "name": "Quản lý người dùng",
+      "item": []
+    },
+    {
+      "name": "Quản lý phim",
+      "item": [
+        {
+          "name": "Danh sách phim",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// 1. Kiểm tra status code = 200",
+                  "pm.test(\"Status code là 200\", function(){",
+                  "    pm.response.to.have.status(200)",
+                  "})",
+                  "",
+                  "// 2. kiểm tra dữ liệu trả về",
+                  "// LƯU Ý: kết quả trả về có dạng chuỗi JSON",
+                  "// => chuyển chuỗi JSON => JSON",
+                  "// biến (variable): là thành phần lưu trữ dữ liệu vào RAM máy tính",
+                  "// lợi ích:",
+                  "// - sử dụng được nhiều nơi",
+                  "// - dễ bảo trì",
+                  "",
+                  "// chuyển đổi chuỗi JSON => JSON và sau đó lưu giá trị response",
+                  "// vào biến body",
+                  "var body = pm.response.json()",
+                  "",
+                  "// {",
+                  "//     \"statusCode\": 200,",
+                  "//     \"message\": \"Xử lý thành công!\",",
+                  "//     \"content\": [",
+                  "//         {",
+                  "//             \"maPhim\": 1283,",
+                  "//             \"tenPhim\": \"Lật mặt 48h\",",
+                  "//             \"biDanh\": \"lat-mat-48h1234\",",
+                  "//             \"trailer\": \"https://www.youtube.com/watch?v=kBY2k3G6LsM\",",
+                  "//             \"hinhAnh\": \"https://movienew.cybersoft.edu.vn/hinhanh/lat-mat-48h_gp01.jpg\",",
+                  "//             \"moTa\": \"\",",
+                  "//             \"maNhom\": \"GP01\",",
+                  "//             \"ngayKhoiChieu\": \"2024-10-10T00:00:00\",",
+                  "//             \"danhGia\": 10,",
+                  "//             \"hot\": true,",
+                  "//             \"dangChieu\": true,",
+                  "//             \"sapChieu\": true",
+                  "//         }",
+                  "//     ]",
+                  "// }",
+                  "",
+                  "// 3. kiểm tra các dữ liệu của response",
+                  "// 3.1. statusCode là 200",
+                  "pm.test(\"statusCode là 200\", function(){",
+                  "    // eql: bằng",
+                  "    pm.expect(body.statusCode).to.eql(200)",
+                  "})",
+                  "// 3.2 độ dài dữ liệu trong content > 0",
+                  "pm.test(\"độ dài danh sách phim > 0\", function(){",
+                  "    // đếm số lượng danh sách => length",
+                  "    var doDaiDSPhim = body.content.length",
+                  "    pm.expect(doDaiDSPhim).to.be.above(0) // above(0) => > 0",
+                  "})",
+                  "",
+                  "// 3.3. kiểm tra kiểu dữ liệu của từng dữ liệu",
+                  "pm.test(\"maPhim phải là số\", function(){",
+                  "    // lấy dữ liệu (phần tử) đầu tiên",
+                  "    var firstData = body.content[0]",
+                  "    // xuất giá trị ra ngoài màn hình console",
+                  "    console.log(firstData)",
+                  "",
+                  "    pm.expect(firstData.maPhim).to.be.a(\"number\")",
+                  "    pm.expect(firstData.tenPhim).to.be.a(\"string\")",
+                  "    // làm tương tự cho các dữ liệu khác có kiểu là chuỗi",
+                  "    pm.expect(firstData.hot).to.be.a(\"boolean\")",
+                  "",
+                  "    // kiểm tra định dạng dữ liệu: link, ngày/tháng/năm",
+                  "    // + Link: kiểm tra có tiền tố https://",
+                  "    // regular expression",
+                  "    // https? => chỉ cần link chứa https là khớp, phía sau https không quan tâm",
+                  "    pm.expect(firstData.hinhAnh).to.match(/^https?:\\/\\//)",
+                  "    // + ngày tháng năm",
+                  "    // kiểm tra là số => \\d (digit)",
+                  "    // kiểm tra số có 4 chữ số => \\d{4}",
+                  "    // 2024-10-10T00:00:00",
+                  "    // => /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/",
+                  "    pm.expect(firstData.ngayKhoiChieu).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/)",
+                  "})",
+                  "",
+                  "// 4. kiểm tra schema - đúng template, format dữ liệu theo đặc tả",
+                  "// tạo schema mẫu",
+                  "const schema = {",
+                  "    type: \"object\",",
+                  "    required: [\"statusCode\", \"message\", \"content\"],",
+                  "    properties: {",
+                  "        statusCode: {type: \"number\"},",
+                  "        message: {type: \"string\"},",
+                  "        content:{",
+                  "            type: \"array\",",
+                  "            items: {",
+                  "                type: \"object\",",
+                  "                properties: {",
+                  "                    maPhim: {type: \"number\"},",
+                  "                    tenPhim: {type: \"string\"},",
+                  "                    biDanh: {type: \"string\"},",
+                  "                    trailer: {type: \"string\"},",
+                  "                    hinhAnh: {type: \"string\"},",
+                  "                    moTa: {type: \"string\"},",
+                  "                    maNhom: {type: \"string\"},",
+                  "                    ngayKhoiChieu: {type: \"string\"},",
+                  "                    danhGia: {type: \"number\"},",
+                  "                    hot: {type: \"boolean\"},",
+                  "                    dangChieu: {type: \"boolean\"},",
+                  "                    sapChieu: {type: \"boolean\"}",
+                  "                }",
+                  "            }",
+                  "        }",
+                  "    }",
+                  "}",
+                  "",
+                  "pm.test(\"Kiểm tra schema response\", function(){",
+                  "    pm.response.to.have.jsonSchema(schema)",
+                  "})",
+                  "",
+                  "// kiểm tra danh sách các dòng dữ liệu",
+                  "// vòng lặp => for, forEach,...",
+                  "// for(var i = 0; i < body.content.length; i = i + 1)",
+                  "",
+                  "// function(){} => ES5 style => cũ, ít dùng",
+                  "// () => {} => ES6 style => thường xuyên dùng",
+                  "body.content.forEach((phim, index) => {",
+                  "    // LƯU Ý: KHÔNG ĐƯỢC VIẾT TÊN TEST CASE TRÙNG NHAU",
+                  "    // ten: Phim i: mã phim",
+                  "    // LƯU Ý: KHI VIẾT TEST CASE KIỂM TRA DANH SÁCH DỮ liệu",
+                  "    // => Tên test case nên ghi rõ mã dữ liệu + tên dữ liệu",
+                  "    // VD: Phim 1283: Lật mặt 48h",
+                  "    const tenTestCase = \"Phim \" + phim.maPhim + \": \" + phim.tenPhim",
+                  "    pm.test(tenTestCase, function() {",
+                  "        pm.expect(phim.maPhim).to.be.a(\"number\")",
+                  "        pm.expect(phim.tenPhim).to.be.a(\"string\")",
+                  "        pm.expect(phim.danhGia).to.be.within(1, 10)",
+                  "        pm.expect(phim.moTa).to.not.be.empty",
+                  "        pm.expect([\"GP01\", \"GP02\"]).to.include(phim.maNhom)",
+                  "    })",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "TokenCybersoft",
+                "value": "{{json_web_token_01qu}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://movienew.cybersoft.edu.vn/api/QuanLyPhim/LayDanhSachPhim?maNhom=GP01",
+              "protocol": "https",
+              "host": [
+                "movienew",
+                "cybersoft",
+                "edu",
+                "vn"
+              ],
+              "path": [
+                "api",
+                "QuanLyPhim",
+                "LayDanhSachPhim"
+              ],
+              "query": [
+                {
+                  "key": "maNhom",
+                  "value": "GP01"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Quản lý rạp",
+      "item": [
+        {
+          "name": "Danh sách hệ thống rạp",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "TokenCybersoft",
+                "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0ZW5Mb3AiOiJBSSBPZmZpY2UgU8OhbmcgMzQiLCJIZXRIYW5TdHJpbmciOiIwMS8wNC8yMDI3IiwiSGV0SGFuVGltZSI6IjE4MDY1Mzc2MDAwMDAiLCJuYmYiOjE3OTI3NzQ4MDAsImV4cCI6MTgwNjY4NTIwMH0.IrQarG7iHTxGjEVevRU0pmpMWNCQO-m8SZwK7w0PjAM",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://movienew.cybersoft.edu.vn/api/QuanLyRap/LayThongTinHeThongRap?maHeThongRap=BHDStar",
+              "protocol": "https",
+              "host": [
+                "movienew",
+                "cybersoft",
+                "edu",
+                "vn"
+              ],
+              "path": [
+                "api",
+                "QuanLyRap",
+                "LayThongTinHeThongRap"
+              ],
+              "query": [
+                {
+                  "key": "maHeThongRap",
+                  "value": "BHDStar",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Lấy thông tin cụm rạp theo hệ thống",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "TokenCybersoft",
+                "value": "{{json_web_token_01qu}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/QuanLyRap/LayThongTinCumRapTheoHeThong?maHeThongRap=BHDStar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "QuanLyRap",
+                "LayThongTinCumRapTheoHeThong"
+              ],
+              "query": [
+                {
+                  "key": "maHeThongRap",
+                  "value": "BHDStar"
+                }
+              ]
+            },
+            "description": "Generated from cURL: curl -X GET \"https://movienew.cybersoft.edu.vn/api/QuanLyRap/LayThongTinCumRapTheoHeThong?maHeThongRap=BHDStar\" -H \"accept: application/json\" -H \"TokenCybersoft: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0ZW5Mb3AiOiJBSSBPZmZpY2UgU8OhbmcgMzQiLCJIZXRIYW5TdHJpbmciOiIwMS8wNC8yMDI3IiwiSGV0SGFuVGltZSI6IjE4MDY1Mzc2MDAwMDAiLCJuYmYiOjE3OTI3NzQ4MDAsImV4cCI6MTgwNjY4NTIwMH0.IrQarG7iHTxGjEVevRU0pmpMWNCQO-m8SZwK7w0PjAM\""
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_01qu",
+      "secret": true
+    }
+  ]
+}

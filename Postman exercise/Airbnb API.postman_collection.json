@@ -1,0 +1,83 @@
+{
+  "info": {
+    "_postman_id": "b6d7fd0d-9e04-4acb-8109-3e08fe2ab710",
+    "name": "Airbnb API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "14428440"
+  },
+  "item": [
+    {
+      "name": "Tìm kiếm phân trang",
+      "item": [
+        {
+          "name": "Vị trí phân trang tìm kiếm",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cases = {\r\n    //Hợp lệ \r\n    hopLe_macDinh: {pageIndex: 1, pageSize: 20, keywords:\"\", expected: \"ok\"},\r\n    hopLe_timKiem: {pageIndex: 1, pageSize: 10, keywords: \"ADMIN\", expected: \"ok\"},\r\n    hopLe_roleAdmin: {role: \"ADMIN\", pageIndex: 1, pageSize: 20, expected: \"ok\"},\r\n    hopLe_roleUser: {role: \"USER\", pageIndex: 1, pageSize: 20, expected: \"ok\"},\r\n\r\n    //Không hợp lệ\r\n    khongHopLe_pageIndexChu: {pageIndex: \"zaa\", pageSize: 20, expected: \"error\"}\r\n    //khongHopLe_trangVuotQua: {pageIndex: 999, pageSize:20, expected: \"empty\"},\r\n    //khongHopLe_pageSizeAm: {pageIndex: 1, pageSize: -1, expected: \"error\"}, \r\n    //khongHopLe_roleKhongTonTai: { role: \"KHONG_TON_TAI\", pageIndex: 1, pageSize: 20, expected: \"error\" },\r\n    //khongHopLe_roleSaiDinhDang: { role: \"ADMIN123\", pageIndex: 1, pageSize: 20, expected: \"error\" }\r\n}\r\nconst names = Object.keys(cases) // → Lấy tên các test case, ra mảng: [\"TC01\", \"TC02\", \"TC03\"]\r\nconst tcName = names[pm.info.iteration] // → Lấy tên test case của lần chạy hiện tại. \"pm.info.iteration\" là số thứ tự lần chạy, bắt đầu từ 0\r\nconst tc = cases[tcName] // → Dùng tên vừa lấy để lấy dữ liệu của test case đó.\r\n\r\npm.environment.set(\"testCase\", tcName)\r\npm.environment.set(\"pageIndex\", tc.pageIndex)\r\npm.environment.set(\"pageSize\", tc.pageSize)\r\npm.environment.set(\"keywords\", tc.keywords || \"\")// Nếu không có thì tự động gán là chuỗi rỗng \"\"\r\npm.environment.set(\"expected\", tc.expected)\r\n//pm.environment.set(\"role\", tc.role || \"\")\r\n//'|| \"\"': nếu không có giá trị, thì sẽ lấy giá trị rỗng '' thay vì undefined.\r\n"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tcName = pm.environment.get(\"testCase\")\r\nconst expected = pm.environment.get(\"expected\")\r\n\r\nif(expected ===\"ok\"){\r\n    pm.test(\"Status code is 200\", function () {\r\n        pm.response.to.have.status(200)\r\n    })\r\n}\r\nif(expected ===\"empty\"){\r\n    const data = pm.response.json().content\r\n    pm.test(\"danh sách rỗng\", function(){\r\n        pm.expect(data.items.length).to.eql(0)      \r\n    })\r\n\r\n}\r\nif (expected ===\"error\"){\r\n    // const data = pm.response.json().content\r\n    pm.test(tcName + \"status là 400\", function(){\r\n        pm.response.to.have.status(400)\r\n    })\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "tokenCybersoft",
+                "value": "{{json_web_token_0c9j}}"
+              }
+            ],
+            "url": {
+              "raw": "https://airbnbnew.cybersoft.edu.vn/api/users/phan-trang-tim-kiem?pageIndex={{pageIndex}}&pageSize={{pageSize}}",
+              "protocol": "https",
+              "host": [
+                "airbnbnew",
+                "cybersoft",
+                "edu",
+                "vn"
+              ],
+              "path": [
+                "api",
+                "users",
+                "phan-trang-tim-kiem"
+              ],
+              "query": [
+                {
+                  "key": "pageIndex",
+                  "value": "{{pageIndex}}"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "{{pageSize}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_0c9j",
+      "secret": true
+    }
+  ]
+}

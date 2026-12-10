@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java phần 1 - Cú pháp cơ bản</title>
+<style>
+  :root {
+    --ink: #14213d;
+    --muted: #5b6477;
+    --accent: #e76f00;
+    --paper: #ffffff;
+    --soft: #f4f6fa;
+    --line: #e2e6ee;
+    --code-bg: #111827;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #0b1020; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); }
+
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1280px; height: 720px;
+    background: var(--paper); overflow: hidden;
+  }
+  .slide { display: none; position: absolute; inset: 0; padding: 56px 72px; flex-direction: column; }
+  .slide.active { display: flex; }
+
+  .tag { color: var(--accent); font-weight: 700; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; }
+  h1 { font-size: 72px; line-height: 1.15; }
+  h2 { font-size: 42px; margin: 8px 0 32px; }
+  .sub { font-size: 28px; color: var(--muted); margin-top: 20px; }
+  .note { font-size: 24px; color: var(--muted); margin-top: auto; padding-top: 20px; }
+  .note b { color: var(--accent); }
+
+  .cover { background: var(--ink); color: #fff; justify-content: center; }
+  .cover .sub { color: #c5cce0; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .cols.wide-left { grid-template-columns: 3fr 2fr; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .card { background: var(--soft); border-radius: 12px; padding: 24px 28px; border-top: 4px solid var(--accent); }
+  .card h3 { font-size: 28px; margin-bottom: 8px; }
+  .card p { font-size: 21px; color: var(--muted); line-height: 1.4; }
+
+  pre {
+    background: var(--code-bg); color: #e5e7eb; border-radius: 12px;
+    padding: 24px 28px; font-size: 21px; line-height: 1.55;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre; overflow: hidden;
+  }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .k { color: #c792ea; }
+  .t { color: #7fdbca; }
+  .s { color: #c3e88d; }
+  .n { color: #f78c6c; }
+  .c { color: #8b95ad; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 23px; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  th { font-size: 17px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  td code { color: var(--accent); font-weight: 700; }
+
+  ol.big { list-style: none; counter-reset: i; }
+  ol.big li { counter-increment: i; font-size: 27px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  ol.big li::before { content: counter(i); display: inline-block; width: 48px; color: var(--accent); font-weight: 700; }
+
+  .flow { display: flex; align-items: center; gap: 18px; margin-top: 40px; }
+  .flow div { flex: 1; background: var(--soft); border-radius: 12px; padding: 24px 12px; text-align: center; font-size: 24px; font-weight: 600; }
+  .flow span { color: var(--accent); font-size: 30px; }
+
+  .exercise .tag::before { content: "✎ "; }
+  .exercise { background: #fffaf5; }
+  .task { list-style: none; font-size: 27px; }
+  .task li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .label { font-size: 17px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 24px 0 10px; }
+  .label.first { margin-top: 0; }
+  pre.output { background: #fff; color: var(--ink); border: 2px dashed var(--line); padding: 14px 22px; }
+
+  .step { visibility: hidden; }
+  .step.shown { visibility: visible; }
+  .answer { color: var(--accent); font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+  #bar { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--accent); z-index: 5; }
+  #num { position: absolute; right: 24px; bottom: 16px; font-size: 16px; color: #8b95ad; z-index: 5; }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { height: auto; overflow: visible; background: #fff; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #stage { position: static; width: 1280px; height: auto; transform: none !important; overflow: visible; }
+    .slide { display: flex; position: relative; width: 1280px; height: 720px; page-break-after: always; }
+    .step { visibility: visible; }
+    #bar, #num { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="slide cover">
+    <div class="tag">Automation Test</div>
+    <h1>Java phần 1<br>Cú pháp cơ bản</h1>
+    <p class="sub">6 bài nền tảng trước khi viết test tự động</p>
+  </section>
+
+  <section class="slide">
+    <div class="tag">Nội dung</div>
+    <h2>Hôm nay học gì?</h2>
+    <div class="cards">
+      <div class="card"><h3>1. Cấu trúc</h3><p>Chương trình đầu tiên</p></div>
+      <div class="card"><h3>2. Biến</h3><p>Kiểu dữ liệu, Scanner</p></div>
+      <div class="card"><h3>3. Toán tử</h3><p>Tính toán, so sánh</p></div>
+      <div class="card"><h3>4. Chuỗi</h3><p>Xử lý nội dung web</p></div>
+      <div class="card"><h3>5. Điều kiện</h3><p>if, switch</p></div>
+      <div class="card"><h3>6. Vòng lặp</h3><p>for, while</p></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="tag">Mở đầu</div>
+    <h2>Java chạy như thế nào?</h2>
+    <div class="cards">
+      <div class="card"><h3>JVM</h3><p>Máy ảo chạy chương trình</p></div>
+      <div class="card"><h3>JRE</h3><p>JVM + thư viện, để <b>chạy</b></p></div>
+      <div class="card"><h3>JDK</h3><p>JRE + công cụ biên dịch, để <b>viết code</b></p></div>
+    </div>
+    <div class="flow">
+      <div>File .java</div><span>→</span>
+      <div>javac biên dịch</div><span>→</span>
+      <div>File .class</div><span>→</span>
+      <div>JVM chạy</div>
+    </div>
+    <p class="note">Cài đặt: <b>JDK 17 hoặc 21</b> + <b>IntelliJ IDEA</b></p>
+  </section>
+
+  <!-- BÀI 1 -->
+  <section class="slide">
+    <div class="tag">Bài 1</div>
+    <h2>Cấu trúc chương trình</h2>
+    <div class="cols wide-left">
+      <pre class="java">public class HelloWorld {
+
+    public static void main(String[] args) {
+
+        // In ra và xuống dòng
+        System.out.println("Hello World!");
+
+        // In ra, không xuống dòng
+        System.out.print("Test case: ");
+    }
+}</pre>
+      <table>
+        <tr><td><code>class</code></td><td>Trùng tên file</td></tr>
+        <tr><td><code>main</code></td><td>Điểm bắt đầu</td></tr>
+        <tr><td><code>{ }</code></td><td>Khối lệnh</td></tr>
+        <tr><td><code>;</code></td><td>Kết thúc lệnh</td></tr>
+        <tr><td><code>//</code></td><td>Ghi chú</td></tr>
+      </table>
+    </div>
+    <p class="note">Java phân biệt <b>HOA / thường</b>: <code>System</code> khác <code>system</code></p>
+  </section>
+
+  <section class="slide exercise">
+    <div class="tag">Bài tập 1</div>
+    <h2>Lời chào đầu tiên</h2>
+    <div class="cols">
+      <div>
+        <ul class="task">
+          <li>In ra tên của bạn</li>
+          <li>Dòng dưới: tên khóa học</li>
+        </ul>
+        <div class="label">Kết quả cần đạt</div>
+        <pre class="output">Tên tôi là An
+Tôi học Automation Test</pre>
+      </div>
+      <div class="step">
+        <div class="label first">Lời giải</div>
+        <pre class="java">System.out.println("Tên tôi là An");
+System.out.println("Tôi học Automation Test");</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÀI 2 -->
+  <section class="slide">
+    <div class="tag">Bài 2</div>
+    <h2>Kiểu dữ liệu</h2>
+    <table>
+      <tr><th>Kiểu</th><th>Chứa gì</th><th>Ví dụ trong test</th></tr>
+      <tr><td><code>int</code></td><td>Số nguyên</td><td>Status code, số lượng</td></tr>
+      <tr><td><code>long</code></td><td>Số nguyên lớn</td><td>Thời gian (mili giây)</td></tr>
+      <tr><td><code>double</code></td><td>Số thực</td><td>Thời gian chạy (giây)</td></tr>
+      <tr><td><code>boolean</code></td><td>true / false</td><td>Test pass hay không</td></tr>
+      <tr><td><code>char</code></td><td>Một ký tự</td><td>Xếp loại</td></tr>
+      <tr><td><code>String</code></td><td>Chuỗi</td><td>URL, username, thông báo</td></tr>
+    </table>
+    <p class="note">Biến = <b>chiếc hộp có tên</b> để chứa dữ liệu</p>
+  </section>
+
+  <section class="slide">
+    <div class="tag">Bài 2</div>
+    <h2>Khai báo và ép kiểu</h2>
+    <div class="cols">
+      <pre class="java">int soTestCase = 10;
+double thoiGian = 2.5;
+boolean isPassed = true;
+char xepLoai = 'A';
+String ten = "Đăng nhập";
+
+soTestCase = 15;   // gán lại
+
+// Hằng số, không đổi được
+final String BASE_URL =
+        "https://example.com";</pre>
+      <pre class="java">// số thực -> số nguyên
+int a = (int) 9.8;          // 9
+
+// chuỗi -> số
+int b = Integer.parseInt("100");
+
+// số -> chuỗi
+String c = String.valueOf(200);
+
+b + 1     // 101
+c + 1     // "2001"</pre>
+    </div>
+    <p class="note">Đặt tên: <b>camelCase</b> cho biến, <b>PascalCase</b> cho class, <b>UPPER_CASE</b> cho hằng số</p>
+  </section>
+
+  <section class="slide exercise">
+    <div class="tag">Bài tập 2</div>
+    <h2>Thông tin sản phẩm</h2>
+    <div class="cols">
+      <div>
+        <ul class="task">
+          <li>Tạo 3 biến: tên, giá, còn hàng</li>
+          <li>In ra trên một dòng</li>
+        </ul>
+        <div class="label">Kết quả cần đạt</div>
+        <pre class="output">Chuột - 150000 - true</pre>
+      </div>
+      <div class="step">
+        <div class="label first">Lời giải</div>
+        <pre class="java">String ten = "Chuột";
+int gia = 150000;
+boolean conHang = true;
+
+System.out.println(
+    ten + " - " + gia + " - " + conHang);</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="tag">Bài 2 · Mở rộng</div>
+    <h2>Scanner: nhập dữ liệu từ bàn phím</h2>
+    <div class="cols wide-left">
+      <pre class="java">import java.util.Scanner;     // 1. Khai báo
+
+// Trong hàm main:
+Scanner sc = new Scanner(System.in); // 2. Tạo
+
+System.out.print("Nhập username: ");
+String user = sc.nextLine();         // 3. Đọc
+
+System.out.println("Xin chào " + user);
+sc.close();</pre>
+      <table>
+        <tr><th>Hàm</th><th>Đọc gì</th></tr>
+        <tr><td><code>nextLine()</code></td><td>Cả dòng</td></tr>
+        <tr><td><code>next()</code></td><td>Một từ</td></tr>
+        <tr><td><code>nextInt()</code></td><td>Số nguyên</td></tr>
+        <tr><td><code>nextDouble()</code></td><td>Số thực</td></tr>
+        <tr><td><code>nextBoolean()</code></td><td>true / false</td></tr>
+      </table>
+    </div>
+    <p class="note">Sau <b>nextInt()</b> muốn đọc chuỗi: gọi thêm <b>sc.nextLine()</b> một lần để bỏ dấu Enter còn lại</p>
+  </section>
+
+  <section class="slide exercise">
+    <div class="tag">Bài tập Scanner</div>
+    <h2>Hỏi tên và tuổi</h2>
+    <div class="cols">
+      <div>
+        <ul class="task">
+          <li>Nhập tên từ bàn phím</li>
+          <li>Nhập tuổi</li>
+          <li>In lời chào</li>
+        </ul>
+        <div class="label">Chạy thử (gõ An, 22)</div>
+        <pre class="output">Nhập tên: An
+Nhập tuổi: 22
+Chào An, 22 tuổi</pre>
+      </div>
+      <div class="step">
+        <div class="label first">Lời giải</div>
+        <pre class="java" style="margin-bottom:12px; padding:12px 28px">import java.util.Scanner;   // đầu file</pre>
+        <pre class="java">Scanner sc = new Scanner(System.in);
+
+System.out.print("Nhập tên: ");
+String ten = sc.nextLine();
+
+System.out.print("Nhập tuổi: ");
+int tuoi = sc.nextInt();
+
+System.out.println(
+    "Chào " + ten + ", " + tuoi + " tuổi");</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÀI 3 -->
+  <section class="slide">
+    <div class="tag">Bài 3</div>
+    <h2>Toán tử số học và gán</h2>
+    <div class="cols">
+      <pre class="java">int a = 10, b = 3;
+
+a + b       // 13
+a - b       // 7
+a * b       // 30
+a / b       // 3   (bỏ phần lẻ)
+a % b       // 1   (số dư)
+10.0 / 3    // 3.333...</pre>
+      <pre class="java">int count = 0;
+
+count++;      // 1
+count += 5;   // 6
+count--;      // 5</pre>
+    </div>
+    <p class="note">Số nguyên chia số nguyên ra <b>số nguyên</b></p>
+  </section>
+
+  <section class="slide">
+    <div class="tag">Bài 3</div>
+    <h2>So sánh và logic</h2>
+    <div class="cols">
+      <pre class="java">int expected = 200;
+int actual = 404;
+
+actual == expected   // false
+actual != expected   // true
+actual &gt; expected    // true
+actual &lt;= expected   // false</pre>
+      <table>
+        <tr><th>Toán tử</th><th>Ý nghĩa</th><th>Đúng khi</th></tr>
+        <tr><td><code>&amp;&amp;</code></td><td>VÀ</td><td>Cả hai đúng</td></tr>
+        <tr><td><code>||</code></td><td>HOẶC</td><td>Ít nhất một đúng</td></tr>
+        <tr><td><code>!</code></td><td>PHỦ ĐỊNH</td><td>Điều kiện sai</td></tr>
+      </table>
+    </div>
+    <p class="note"><b>=</b> là gán, <b>==</b> là so sánh</p>
+  </section>
+
+  <section class="slide exercise">
+    <div class="tag">Bài tập 3</div>
+    <h2>Tính tiền giỏ hàng</h2>
+    <div class="cols">
+      <div>
+        <ul class="task">
+          <li>Giá 150000, mua 3 cái</li>
+          <li>In tổng tiền</li>
+          <li>Tổng có lớn hơn 400000?</li>
+        </ul>
+        <div class="label">Kết quả cần đạt</div>
+        <pre class="output">450000
+true</pre>
+      </div>
+      <div class="step">
+        <div class="label first">Lời giải</div>
+        <pre class="java">int gia = 150000;
+int soLuong = 3;
+int tong = gia * soLuong;
+
+System.out.println(tong);
+System.out.println(tong &gt; 400000);</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÀI 4 -->
+  <section class="slide">
+    <div class="tag">Bài 4</div>
+    <h2>Xử lý chuỗi</h2>
+    <table>
+      <tr><th>Hàm</th><th>Tác dụng</th></tr>
+      <tr><td><code>length()</code></td><td>Độ dài chuỗi</td></tr>
+      <tr><td><code>trim()</code></td><td>Xóa khoảng trắng đầu và cuối</td></tr>
+      <tr><td><code>toUpperCase() / toLowerCase()</code></td><td>Đổi hoa, thường</td></tr>
+      <tr><td><code>contains() / startsWith()</code></td><td>Có chứa / bắt đầu bằng</td></tr>
+      <tr><td><code>replace()</code></td><td>Thay thế</td></tr>
+      <tr><td><code>split()</code></td><td>Tách thành mảng</td></tr>
+    </table>
+    <p class="note">Tester dùng nhiều để <b>kiểm tra chữ hiển thị trên web</b></p>
+  </section>
+
+  <section class="slide">
+    <div class="tag">Bài 4</div>
+    <h2>So sánh chuỗi: dùng equals()</h2>
+    <pre class="java">String expected = "Welcome";
+String actual = new String("Welcome");     // giả lập chữ lấy từ web
+
+actual == expected                      // false  (so đối tượng)
+actual.equals(expected)                 // true   (so nội dung)
+actual.equalsIgnoreCase("WELCOME")      // true
+
+// Lấy số từ câu
+String total = "Tổng: 25 sản phẩm";
+String[] parts = total.split(" ");
+int soLuong = Integer.parseInt(parts[1]);  // 25</pre>
+    <p class="note">Không dùng <b>==</b> để so sánh nội dung chuỗi</p>
+  </section>
+
+  <section class="slide exercise">
+    <div class="tag">Bài tập 4</div>
+    <h2>Kiểm tra tiêu đề trang</h2>
+    <div class="cols">
+      <div>
+        <ul class="task">
+          <li>Cho title = "  Trang Chủ  "</li>
+          <li>Xóa khoảng trắng, in HOA</li>
+          <li>Có chứa chữ "Chủ" không?</li>
+        </ul>
+        <div class="label">Kết quả cần đạt</div>
+        <pre class="output">TRANG CHỦ
+true</pre>
+      </div>
+      <div class="step">
+        <div class="label first">Lời giải</div>
+        <pre class="java">String title = "  Trang Chủ  ";
+String clean = title.trim();
+
+System.out.println(clean.toUpperCase());
+System.out.println(clean.contains("Chủ"));</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÀI 5 -->
+  <section class="slide">
+    <div class="tag">Bài 5</div>
+    <h2>if - else</h2>
+    <div class="cols">
+      <pre class="java">// PASS hay FAIL?
+if (actual.equals(expected)) {
+    System.out.println("PASS");
+} else {
+    System.out.println("FAIL");
+}
+
+// Viết gọn: toán tử 3 ngôi
+String ketQua =
+    (soLoi == 0) ? "PASS" : "FAIL";</pre>
+      <pre class="java">if (statusCode == 200) {
+    System.out.println("OK");
+} else if (statusCode == 404) {
+    System.out.println("Not Found");
+} else if (statusCode == 500) {
+    System.out.println("Server Error");
+} else {
+    System.out.println("Mã khác");
+}</pre>
+    </div>
+    <p class="note">Kiểm tra <b>từ trên xuống</b>, đúng ở đâu dừng ở đó</p>
+  </section>
+
+  <section class="slide">
+    <div class="tag">Bài 5</div>
+    <h2>switch</h2>
+    <div class="cols wide-left">
+      <pre class="java">switch (browser) {
+    case "chrome":
+        System.out.println("Mở Chrome");
+        break;
+    case "firefox":
+        System.out.println("Mở Firefox");
+        break;
+    default:
+        System.out.println("Không hỗ trợ");
+}</pre>
+      <table>
+        <tr><td><code>case</code></td><td>Giá trị cần khớp</td></tr>
+        <tr><td><code>break</code></td><td>Thoát switch</td></tr>
+        <tr><td><code>default</code></td><td>Không khớp case nào</td></tr>
+      </table>
+    </div>
+    <p class="note">Thiếu <b>break</b> sẽ chạy tiếp xuống case bên dưới</p>
+  </section>
+
+  <section class="slide exercise">
+    <div class="tag">Bài tập 5</div>
+    <h2>Kiểm tra mật khẩu</h2>
+    <div class="cols">
+      <div>
+        <ul class="task">
+          <li>Cho password = "abc123"</li>
+          <li>Từ 8 ký tự: in "Hợp lệ"</li>
+          <li>Ngược lại: in "Quá ngắn"</li>
+        </ul>
+        <div class="label">Kết quả cần đạt</div>
+        <pre class="output">Quá ngắn</pre>
+      </div>
+      <div class="step">
+        <div class="label first">Lời giải</div>
+        <pre class="java">String password = "abc123";
+
+if (password.length() &gt;= 8) {
+    System.out.println("Hợp lệ");
+} else {
+    System.out.println("Quá ngắn");
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÀI 6 -->
+  <section class="slide">
+    <div class="tag">Bài 6</div>
+    <h2>for, while, do-while</h2>
+    <div class="cols">
+      <pre class="java">// Biết trước số lần
+for (int i = 1; i &lt;= 5; i++) {
+    System.out.println("Test " + i);
+}
+
+// Duyệt từng phần tử
+String[] browsers =
+    {"Chrome", "Firefox", "Edge"};
+for (String b : browsers) {
+    System.out.println(b);
+}</pre>
+      <pre class="java">// Kiểm tra trước, lặp sau
+int retry = 0;
+while (retry &lt; 3) {
+    retry++;
+}
+
+// Chạy ít nhất 1 lần
+int n = 10;
+do {
+    System.out.println(n);
+} while (n &lt; 5);</pre>
+    </div>
+    <p class="note">Quên cập nhật biến đếm trong <b>while</b> sẽ lặp vô hạn</p>
+  </section>
+
+  <section class="slide">
+    <div class="tag">Bài 6</div>
+    <h2>continue và break</h2>
+    <div class="cols wide-left">
+      <pre class="java">for (int i = 1; i &lt;= 10; i++) {
+    if (i == 3) {
+        continue;
+    }
+    if (i == 6) {
+        break;
+    }
+    System.out.println(i);
+}</pre>
+      <div>
+        <div class="card"><h3>continue</h3><p>Bỏ qua lần lặp này</p></div>
+        <div class="card" style="margin-top:20px"><h3>break</h3><p>Thoát hẳn vòng lặp</p></div>
+        <p class="sub step">Kết quả: <span class="answer">1 2 4 5</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide exercise">
+    <div class="tag">Bài tập 6</div>
+    <h2>In số chẵn</h2>
+    <div class="cols">
+      <div>
+        <ul class="task">
+          <li>Duyệt từ 1 đến 10</li>
+          <li>Chỉ in các số chẵn</li>
+        </ul>
+        <div class="label">Kết quả cần đạt</div>
+        <pre class="output">2
+4
+6
+8
+10</pre>
+      </div>
+      <div class="step">
+        <div class="label first">Lời giải</div>
+        <pre class="java">for (int i = 1; i &lt;= 10; i++) {
+    if (i % 2 == 0) {
+        System.out.println(i);
+    }
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TỔNG KẾT -->
+  <section class="slide">
+    <div class="tag">Ôn tập</div>
+    <h2>Đoán kết quả</h2>
+    <table>
+      <tr><th>Câu hỏi</th><th>Đáp án</th></tr>
+      <tr><td><code>int x = 7 / 2;</code></td><td><span class="answer step">3</span></td></tr>
+      <tr><td><code>"5" + 2</code></td><td><span class="answer step">"52"</span></td></tr>
+      <tr><td><code>10 % 4</code></td><td><span class="answer step">2</span></td></tr>
+      <tr><td><code>!(5 &gt; 3)</code></td><td><span class="answer step">false</span></td></tr>
+      <tr><td><code>"Java".length()</code></td><td><span class="answer step">4</span></td></tr>
+    </table>
+  </section>
+
+  <section class="slide">
+    <div class="tag">Thực hành</div>
+    <h2>Bài tập</h2>
+    <ol class="big">
+      <li>In họ tên, tuổi, khóa học</li>
+      <li>40 test case, 34 pass: tính số fail và tỉ lệ pass</li>
+      <li>So sánh 2 chuỗi, bỏ qua khoảng trắng và hoa/thường</li>
+      <li>Phân loại response time: Nhanh, Bình thường, Chậm</li>
+      <li>Đếm số PASS, FAIL trong mảng</li>
+    </ol>
+    <p class="note">Làm trong file <b>BaiTap.java</b></p>
+  </section>
+
+  <section class="slide cover">
+    <div class="tag">Phần tiếp theo</div>
+    <h1>Java phần 2</h1>
+    <p class="sub">Mảng · ArrayList · Hàm · Class và Object</p>
+  </section>
+
+  <div id="bar"></div>
+  <div id="num"></div>
+</div>
+
+<script>
+  // Tô màu code Java
+  const TOKEN = /(\/\/.*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)')|\b(import|public|class|static|void|final|new|if|else|switch|case|break|default|continue|for|while|do|true|false)\b|\b(int|long|double|boolean|char|String|System|Integer|Scanner)\b|\b(\d+(?:\.\d+)?)\b/g;
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  document.querySelectorAll('pre.java').forEach(pre => {
+    const src = pre.textContent;
+    let html = '', last = 0;
+    for (const m of src.matchAll(TOKEN)) {
+      const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : m[4] ? 't' : 'n';
+      html += esc(src.slice(last, m.index)) + '<span class="' + cls + '">' + esc(m[0]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    pre.innerHTML = html + esc(src.slice(last));
+  });
+
+  // Chuyển slide
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  let current = 0;
+
+  function show(i) {
+    current = Math.max(0, Math.min(i, slides.length - 1));
+    slides.forEach((s, n) => s.classList.toggle('active', n === current));
+    document.getElementById('bar').style.width = ((current + 1) / slides.length * 100) + '%';
+    document.getElementById('num').textContent = (current + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (current + 1));
+  }
+
+  // Tiến: hiện đáp án còn ẩn trước, rồi mới sang slide
+  function next() {
+    const hidden = slides[current].querySelector('.step:not(.shown)');
+    if (hidden) hidden.classList.add('shown');
+    else show(current + 1);
+  }
+  const prev = () => show(current - 1);
+
+  function fit() {
+    const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+  }
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  // Bấm nửa phải để tiến, 1/4 trái để lùi (không chuyển khi đang bôi đen code)
+  addEventListener('click', e => {
+    if (String(getSelection())) return;
+    e.clientX < innerWidth / 4 ? prev() : next();
+  });
+  addEventListener('resize', fit);
+
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

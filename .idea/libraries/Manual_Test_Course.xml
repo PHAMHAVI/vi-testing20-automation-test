@@ -1,0 +1,13 @@
+<component name="libraryTable">
+  <library name="Manual Test Course">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/01-12-2026-06-35-36-flow-dat-phong.zip!/" />
+      <root url="jar://$PROJECT_DIR$/03-11-2026-04-04-09-baitap_testcase.zip!/" />
+      <root url="jar://$PROJECT_DIR$/12-11-2026-09-36-43-movie-api-cybersoft.postman_collection.json (1).zip!/" />
+      <root url="jar://$PROJECT_DIR$/05-11-2026-04-26-52-dapan_bt1_5 (1).zip!/" />
+      <root url="jar://$PROJECT_DIR$/05-11-2026-07-38-56-testing20_vd7.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
